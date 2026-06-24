@@ -1,0 +1,32 @@
+/* highlight.js GitHub 风格代码高亮 */
+pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em;
+  background: #f6f8fa;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.markdown-body {
+  line-height: 1.8;
+}
+.markdown-body h1, .markdown-body h2, .markdown-body h3 {
+  margin-top: 24px;
+  margin-bottom: 16px;
+}
+.markdown-body p {
+  margin-bottom: 16px;
+}
+.markdown-body pre {
+  margin-bottom: 16px;
+}
+.markdown-body blockquote {
+  border-left: 4px solid #dfe2e5;
+  padding: 0 1em;
+  color: #6a737d;
+  margin-bottom: 16px;
+}
+.markdown-body img {
+  max-width: 100%;
+}

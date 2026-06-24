@@ -1,0 +1,58 @@
+name: Deploy Smart Blog
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:  # 支持手动触发
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. 检出代码
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. 登录 Docker Hub (可选，推送到私有仓库时使用)
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # 3. 构建后端镜像
+      - name: Build Backend Image
+        run: |
+          docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/smart-blog-backend:latest ./backend
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/smart-blog-backend:latest
+
+      # 4. 构建前端镜像
+      - name: Build Frontend Image
+        run: |
+          docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/smart-blog-frontend:latest ./frontend
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/smart-blog-frontend:latest
+
+      # 5. SSH 到服务器并部署
+      - name: Deploy to Server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            cd /opt/smart-blog
+            
+            # 拉取最新 docker-compose.yml
+            git pull origin main
+            
+            # 拉取最新镜像
+            docker-compose pull
+            
+            # 重新部署
+            docker-compose up -d --remove-orphans
+            
+            # 清理旧镜像
+            docker image prune -f
+            
+            echo "✅ 部署完成"
